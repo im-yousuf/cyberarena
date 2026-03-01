@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CyberArena — Learn Cybersecurity Through Interactive Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap"/>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  /* Canvas BG */
+  #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.07; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 60% 40%, rgba(0,100,200,0.1), transparent 70%), radial-gradient(ellipse 40% 50% at 10% 80%, rgba(0,255,136,0.06), transparent 60%); }
+  .hero-hex { position: absolute; right: -80px; top: 50%; transform: translateY(-50%); width: 500px; height: 500px; opacity: 0.07; pointer-events: none; }
+  .hero-content { position: relative; z-index: 2; padding: 80px 0; }
+  .hero-eyebrow { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::before { content: '//'; color: var(--green); }
+  .hero-title { font-family: 'Orbitron', monospace; font-size: clamp(36px, 7vw, 76px); font-weight: 900; line-height: 1.0; letter-spacing: -1px; color: #fff; margin-bottom: 24px; }
+  .hero-title .line1, .hero-title .line3 { display: block; }
+  .hero-title .line2 { display: block; color: var(--cyan); text-shadow: var(--glow-c); }
+  .hero-desc { font-size: 17px; color: var(--muted); line-height: 1.7; max-width: 520px; margin-bottom: 36px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 52px; }
+  .hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+  .hero-stat { border-left: 2px solid var(--border2); padding-left: 16px; }
+  .hero-stat-num { font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900; color: var(--cyan); line-height: 1; }
+  .hero-stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-top: 3px; }
+
+  /* FEATURES */
+  .features { padding: 64px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .feature-card { padding: 28px; cursor: default; transition: all var(--trans); }
+  .feature-card:hover { transform: translateY(-3px); border-color: var(--border2); }
+  .feature-icon { width: 48px; height: 48px; border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; background: rgba(0,200,255,0.06); }
+  .feature-title { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--cyan); margin-bottom: 10px; }
+  .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <a class="nav-logo" href="index.html">⬡ CYBER<span>ARENA</span></a>
+  <div class="nav-links">
+    <a class="nav-btn active" href="#">Home</a>
+    <a class="nav-btn" href="login.html">Login</a>
+    <a class="nav-btn" href="signup.html">Register</a>
+  </div>
+  <div class="nav-right">
+    <a href="login.html" class="btn btn-sm">ENTER ARENA ›</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <svg class="hero-hex" viewBox="0 0 400 400" fill="none">
+    <path d="M200 10 L380 110 L380 290 L200 390 L20 290 L20 110 Z" stroke="rgba(0,200,255,1)" stroke-width="1" fill="none"/>
+    <path d="M200 40 L360 130 L360 270 L200 360 L40 270 L40 130 Z" stroke="rgba(0,200,255,0.5)" stroke-width="1" fill="none"/>
+    <path d="M200 80 L340 155 L340 245 L200 320 L60 245 L60 155 Z" stroke="rgba(0,200,255,0.3)" stroke-width="1" fill="none"/>
+  </svg>
+  <div class="container" style="position:relative;z-index:2;width:100%">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Cybersecurity Education Platform</div>
+      <h1 class="hero-title">
+        <span class="line1">DEFEND.</span>
+        <span class="line2">DETECT.</span>
+        <span class="line3">DOMINATE.</span>
+      </h1>
+      <p class="hero-desc">Master cybersecurity through immersive games, real-world attack simulations, and live threat intelligence. Learn by defending. Grow by doing.</p>
+      <div class="hero-cta">
+        <a href="signup.html" class="btn btn-solid btn-lg">🚀 Start Free</a>
+        <a href="login.html" class="btn btn-green btn-lg">⚡ Sign In</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num" id="hs1">0</div><div class="hero-stat-lbl">Learners Trained</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="hs2">0</div><div class="hero-stat-lbl">Attacks Simulated</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="hs3">0%</div><div class="hero-stat-lbl">Skill Improvement</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="hs4">0</div><div class="hero-stat-lbl">Games Available</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px">
+      <div style="font-family:Orbitron,monospace;font-size:11px;color:var(--green);letter-spacing:4px;margin-bottom:10px">// PLATFORM_CAPABILITIES</div>
+      <h2 style="font-family:Orbitron,monospace;font-size:24px;font-weight:900;color:#fff">WHAT YOU'LL <span style="color:var(--cyan)">MASTER</span></h2>
+    </div>
+    <div class="grid-3">
+      <div class="card feature-card">
+        <div class="feature-icon">🛡</div>
+        <div class="feature-title">Defensive Training</div>
+        <div class="feature-desc">Identify, prevent, and respond to phishing, ransomware, DDoS, and social engineering attacks through hands-on simulations.</div>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🎮</div>
+        <div class="feature-title">Gamified Learning</div>
+        <div class="feature-desc">Earn XP, climb the leaderboard. Four interactive threat games backed by real MongoDB score tracking and JWT authentication.</div>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📡</div>
+        <div class="feature-title">Live Threat Intel</div>
+        <div class="feature-desc">Real-time phishing URL feed from OpenPhish. Simulated global threat stats updated every 60 seconds.</div>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Score History</div>
+        <div class="feature-desc">All game results saved to MongoDB. Chart.js visualizes your score progression across multiple sessions.</div>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Secure Auth</div>
+        <div class="feature-desc">bcrypt password hashing, JWT tokens, Express middleware protection. No plain-text passwords ever stored.</div>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🏆</div>
+        <div class="feature-title">Leaderboard</div>
+        <div class="feature-desc">Compete with all registered users. Top 10 agents ranked by total XP earned across all games.</div>
+      </div>
+    </div>
+    <div class="disclaimer" style="margin-top:40px">
+      <span style="font-size:18px;flex-shrink:0">⚠</span>
+      <span>DISCLAIMER: CyberArena is strictly for cybersecurity awareness and defensive education. All simulations use fictional scenarios. Does not promote, facilitate, or teach offensive/illegal hacking.</span>
+    </div>
+  </div>
+</section>
+
+<footer style="padding:32px;text-align:center;border-top:1px solid var(--border)">
+  <div style="font-family:Share Tech Mono,monospace;font-size:10px;color:var(--muted);letter-spacing:2px">
+    CYBERARENA — NODE.JS / EXPRESS / MONGODB / JWT // FOR EDUCATIONAL USE ONLY
+  </div>
+</footer>
+
+<script>
+  // Matrix rain background
+  (function() {
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, cols, drops;
+    const chars = 'アカサタナ01CYBER38XZNDEF49';
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; cols = Math.floor(W/18); drops = new Array(cols).fill(0); }
+    resize();
+    window.addEventListener('resize', resize);
+    setInterval(() => {
+      ctx.fillStyle = 'rgba(3,11,21,0.06)'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#00c8ff'; ctx.font = '13px Share Tech Mono,monospace';
+      drops.forEach((y,i) => { const c=chars[Math.floor(Math.random()*chars.length)]; ctx.fillText(c,i*18,y*18); if(y*18>H&&Math.random()>0.97)drops[i]=0; drops[i]++; });
+    }, 55);
+  })();
+
+  // Animate hero counters
+  function animCount(id, end, suffix='', dur=1600) {
+    const el = document.getElementById(id); if(!el) return;
+    let v = 0; const step = end / (dur/16);
+    const t = setInterval(() => { v += step; if(v>=end){el.textContent=end.toLocaleString()+suffix;clearInterval(t);return;} el.textContent=Math.floor(v).toLocaleString()+suffix; }, 16);
+  }
+  animCount('hs1', 128437);
+  animCount('hs2', 4219000);
+  animCount('hs3', 98, '%');
+  animCount('hs4', 4);
+
+  // Redirect logged-in users to dashboard
+  if (localStorage.getItem('ca_token') || localStorage.getItem('ca_user')) {
+    // Don't auto-redirect from landing page — let users see it
+  }
+</script>
+</body>
+</html>

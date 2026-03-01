@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CyberArena — Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap"/>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; overflow: hidden; }
+  .auth-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,100,200,0.12), transparent 70%), radial-gradient(ellipse 40% 40% at 80% 80%, rgba(0,255,136,0.05), transparent 60%); }
+  .auth-scan { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(0,200,255,0.4), transparent); animation: scanDown 6s ease-in-out infinite; }
+  .auth-card { position: relative; z-index: 10; width: 100%; max-width: 480px; }
+  .auth-header { text-align: center; margin-bottom: 36px; }
+  .auth-logo { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 900; color: var(--cyan); letter-spacing: 3px; text-shadow: var(--glow-c); margin-bottom: 6px; }
+  .auth-logo span { color: var(--green); }
+  .auth-subtitle { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 3px; }
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .auth-tab { flex: 1; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); background: none; border: none; padding: 12px 0; position: relative; transition: color var(--trans); text-decoration: none; text-align: center; display: block; }
+  .auth-tab::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--cyan); transform: scaleX(0); transition: transform var(--trans); }
+  .auth-tab.active { color: var(--cyan); }
+  .auth-tab.active::after { transform: scaleX(1); }
+  .pass-strength-wrap { margin-top: 8px; }
+  .pass-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+  .pass-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--dim); transition: background 0.3s; }
+  .pass-lbl { font-size: 10px; font-family: 'Share Tech Mono', monospace; color: var(--muted); }
+  .terms { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .terms input { accent-color: var(--cyan); margin-top: 3px; flex-shrink: 0; }
+  .terms a { color: var(--cyan); text-decoration: none; }
+  .footer-note { text-align: center; margin-top: 20px; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-bg"></div>
+  <div class="auth-scan"></div>
+  <div class="auth-card anim-up">
+    <div class="auth-header">
+      <div class="auth-logo">CYBER<span>ARENA</span></div>
+      <div class="auth-subtitle">// CREATE_AGENT_PROFILE</div>
+    </div>
+    <div class="card card-pad-lg">
+      <div class="auth-tabs">
+        <a href="login.html" class="auth-tab" id="tab-login">LOGIN</a>
+        <a href="signup.html" class="auth-tab active" id="tab-signup">REGISTER</a>
+      </div>
+
+      <form id="signup-form" onsubmit="return false">
+        <div class="input-group">
+          <label class="input-label" for="name">Agent Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="input-field" id="name" type="text" placeholder="cyber_hunter" autocomplete="name" required/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="email">Email</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input class="input-field" id="email" type="email" placeholder="agent@domain.com" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input class="input-field" id="password" type="password" placeholder="min. 6 characters" autocomplete="new-password" oninput="updateStrength(this.value)" required/>
+            <button type="button" class="input-eye" onclick="toggleEye('password',this)">👁</button>
+          </div>
+          <div class="pass-strength-wrap" id="strength-wrap">
+            <div class="pass-bars">
+              <div class="pass-bar" id="pb1"></div>
+              <div class="pass-bar" id="pb2"></div>
+              <div class="pass-bar" id="pb3"></div>
+              <div class="pass-bar" id="pb4"></div>
+            </div>
+            <div class="pass-lbl" id="strength-lbl">Enter a password</div>
+          </div>
+          <div class="error-msg" id="err-msg"></div>
+        </div>
+        <div class="terms">
+          <input type="checkbox" id="terms-cb"/>
+          <label for="terms-cb">I agree to the <a href="#">Terms of Use</a> and confirm this is for <a href="#">educational purposes only</a></label>
+        </div>
+        <button class="btn btn-green btn-solid-g btn-block" id="submit-btn" onclick="doSignup()">
+          <span id="btn-text">🚀 CREATE ACCOUNT</span>
+        </button>
+      </form>
+    </div>
+    <div class="footer-note">⚠ EDUCATIONAL & DEFENSIVE AWARENESS PLATFORM</div>
+  </div>
+</div>
+<div class="notif-stack" id="notifStack"></div>
+
+<script>
+  if (localStorage.getItem('ca_token')) window.location.href = 'dashboard.html';
+
+  function toggleEye(id, btn) {
+    const f = document.getElementById(id);
+    f.type = f.type === 'password' ? 'text' : 'password';
+    btn.textContent = f.type === 'password' ? '👁' : '🙈';
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('err-msg');
+    el.textContent = msg; el.classList.add('show');
+  }
+  function clearErr() { document.getElementById('err-msg').classList.remove('show'); }
+
+  function notify(msg, type = 'info', dur = 3500) {
+    const stack = document.getElementById('notifStack');
+    const el = document.createElement('div');
+    el.className = `notif notif-${type}`;
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, dur);
+  }
+
+  function updateStrength(val) {
+    let s = 0;
+    if (val.length >= 6) s++;
+    if (val.length >= 10) s++;
+    if (/[A-Z]/.test(val)) s++;
+    if (/[0-9]/.test(val)) s++;
+    if (/[^A-Za-z0-9]/.test(val)) s++;
+    const colors = ['', '#ff2952', '#ffb700', '#00c8ff', '#00ff88'];
+    const labels = ['Enter a password', 'Very Weak', 'Weak', 'Fair', 'Strong'];
+    const c = colors[Math.min(s, 4)];
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('pb' + i).style.background = i <= s ? c : 'var(--dim)';
+    }
+    document.getElementById('strength-lbl').textContent = labels[Math.min(s, 4)];
+    document.getElementById('strength-lbl').style.color = c || 'var(--muted)';
+  }
+
+  function setLoading(loading) {
+    const btn = document.getElementById('submit-btn');
+    const txt = document.getElementById('btn-text');
+    btn.disabled = loading;
+    txt.textContent = loading ? 'CREATING...' : '🚀 CREATE ACCOUNT';
+  }
+
+  async function doSignup() {
+    clearErr();
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const terms    = document.getElementById('terms-cb').checked;
+
+    if (!name)               return showErr('Agent name is required');
+    if (name.length < 2)     return showErr('Name must be at least 2 characters');
+    if (!email)              return showErr('Email is required');
+    if (password.length < 6) return showErr('Password must be at least 6 characters');
+    if (!terms)              return showErr('You must agree to the Terms of Use');
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showErr(data.message || 'Signup failed'); return; }
+
+      localStorage.setItem('ca_token', data.token);
+      localStorage.setItem('ca_user', JSON.stringify(data.user));
+      notify('Account created! Welcome to CyberArena 🚀', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 900);
+    } catch (err) {
+      showErr('Network error — is the server running?');
+    } finally {
+      setLoading(false);
+    }
+  }
+</script>
+</body>
+</html>

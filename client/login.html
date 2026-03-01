@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CyberArena — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap"/>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; overflow: hidden; }
+  .auth-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,100,200,0.12), transparent 70%), radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,255,136,0.05), transparent 60%); }
+  .auth-scan { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(0,200,255,0.4), transparent); animation: scanDown 6s ease-in-out infinite; }
+  .auth-card { position: relative; z-index: 10; width: 100%; max-width: 480px; }
+  .auth-header { text-align: center; margin-bottom: 36px; }
+  .auth-logo { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 900; color: var(--cyan); letter-spacing: 3px; text-shadow: var(--glow-c); margin-bottom: 6px; }
+  .auth-logo span { color: var(--green); }
+  .auth-subtitle { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 3px; }
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .auth-tab { flex: 1; font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); background: none; border: none; padding: 12px 0; position: relative; transition: color var(--trans); text-decoration: none; text-align: center; display: block; }
+  .auth-tab::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--cyan); transform: scaleX(0); transition: transform var(--trans); }
+  .auth-tab.active { color: var(--cyan); }
+  .auth-tab.active::after { transform: scaleX(1); }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); font-size: 11px; font-family: 'Share Tech Mono', monospace; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .pass-strength { margin-top: 8px; display: none; }
+  .pass-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+  .pass-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--dim); transition: background 0.3s; }
+  .pass-lbl { font-size: 10px; font-family: 'Share Tech Mono', monospace; color: var(--muted); }
+  .terms { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .terms input { accent-color: var(--cyan); margin-top: 3px; flex-shrink: 0; }
+  .terms a { color: var(--cyan); text-decoration: none; }
+  .footer-note { text-align: center; margin-top: 20px; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-bg"></div>
+  <div class="auth-scan"></div>
+  <div class="auth-card anim-up">
+    <div class="auth-header">
+      <div class="auth-logo">CYBER<span>ARENA</span></div>
+      <div class="auth-subtitle">// SECURITY_TRAINING_PLATFORM</div>
+    </div>
+    <div class="card card-pad-lg">
+      <div class="auth-tabs">
+        <a href="login.html" class="auth-tab active" id="tab-login">LOGIN</a>
+        <a href="signup.html" class="auth-tab" id="tab-signup">REGISTER</a>
+      </div>
+
+      <form id="login-form" onsubmit="return false">
+        <div class="input-group">
+          <label class="input-label" for="email">Email</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input class="input-field" id="email" type="email" placeholder="agent@domain.com" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input class="input-field" id="password" type="password" placeholder="••••••••" autocomplete="current-password" required/>
+            <button type="button" class="input-eye" onclick="toggleEye('password',this)">👁</button>
+          </div>
+          <div class="error-msg" id="err-msg"></div>
+        </div>
+        <button class="btn btn-solid btn-block" id="submit-btn" onclick="doLogin()">
+          <span id="btn-text">⚡ LOGIN</span>
+        </button>
+        <div class="auth-divider">or</div>
+        <button type="button" class="btn btn-block" style="border-style:dashed;color:var(--muted)" onclick="guestLogin()">
+          ▷ CONTINUE AS GUEST (Demo Mode)
+        </button>
+      </form>
+    </div>
+    <div class="footer-note">⚠ EDUCATIONAL & DEFENSIVE AWARENESS PLATFORM</div>
+  </div>
+</div>
+<div class="notif-stack" id="notifStack"></div>
+
+<script>
+  // Redirect to dashboard if already logged in
+  if (localStorage.getItem('ca_token')) window.location.href = 'dashboard.html';
+
+  function toggleEye(id, btn) {
+    const f = document.getElementById(id);
+    f.type = f.type === 'password' ? 'text' : 'password';
+    btn.textContent = f.type === 'password' ? '👁' : '🙈';
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('err-msg');
+    el.textContent = msg; el.classList.add('show');
+  }
+  function clearErr() { document.getElementById('err-msg').classList.remove('show'); }
+
+  function notify(msg, type = 'info', dur = 3500) {
+    const stack = document.getElementById('notifStack');
+    const el = document.createElement('div');
+    el.className = `notif notif-${type}`;
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, dur);
+  }
+
+  function setLoading(loading) {
+    const btn = document.getElementById('submit-btn');
+    const txt = document.getElementById('btn-text');
+    btn.disabled = loading;
+    txt.textContent = loading ? '...' : '⚡ LOGIN';
+  }
+
+  async function doLogin() {
+    clearErr();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) return showErr('Email and password are required');
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showErr(data.message || 'Login failed'); return; }
+
+      // Store token and user info
+      localStorage.setItem('ca_token', data.token);
+      localStorage.setItem('ca_user', JSON.stringify(data.user));
+      notify('Login successful! Redirecting...', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 800);
+    } catch (err) {
+      showErr('Network error — is the server running?');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function guestLogin() {
+    // Store a guest flag — no real token
+    const guest = { id: 'guest', name: 'GUEST_' + Math.floor(Math.random() * 9000 + 1000), email: 'guest@demo.com', totalScore: 0, gamesPlayed: 0, isGuest: true };
+    localStorage.setItem('ca_user', JSON.stringify(guest));
+    localStorage.removeItem('ca_token');
+    window.location.href = 'dashboard.html';
+  }
+
+  // Enter key triggers login
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
